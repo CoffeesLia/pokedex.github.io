@@ -10,7 +10,7 @@ const buttonNext = document.querySelector('.btn-next');
 let searchPokemon = 1;
 
 const fetchPokemon = async (pokemon) => {
-  const APIResponse = await fetch(`https://pokeapi.co/api/v2/`);
+  const APIResponse = await fetch('https://pokeapi.co/api/v2/pokemon/1/');
 
   if (APIResponse.status === 200) {
     const data = await APIResponse.json();

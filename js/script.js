@@ -1,3 +1,4 @@
+// 1. GARANTA QUE AS CLASSES AQUI BATE EXATAMENTE COM O SEU HTML
 const pokemonName   = document.querySelector('.pokemon__name');
 const pokemonNumber = document.querySelector('.pokemon__number');
 const pokemonImage  = document.querySelector('.pokemon__image');
@@ -19,37 +20,47 @@ const fetchPokemon = async (pokemon) => {
     }
     return null;
   } catch (error) {
-    console.error('Erro ao buscar Pokémon:', error);
     return null;
   }
 };
 
 const renderPokemon = async (pokemon) => {
+  // Previne que a tela mostre undefined enquanto carrega
   pokemonName.innerHTML = 'Loading...';
-  pokemonNumber.innerHTML = '';
+  pokemonNumber.innerHTML = '#000';
   pokemonImage.style.display = 'none';
 
   const data = await fetchPokemon(pokemon);
 
-  if (data) {
-    pokemonName.innerHTML = data.name;
-    pokemonNumber.innerHTML = `#${data.id}`;
+  // Se os dados existirem e o nome não for undefined
+  if (data && data.name) {
+    
+    // 2. CORREÇÃO DO SPRITE: Tenta o animado, depois o artwork, depois o padrão
+    let spriteURL = data.sprites?.versions?.['generation-v']?.['black-white']?.animated?.front_default;
+    
+    if (!spriteURL) {
+      spriteURL = data.sprites?.other?.['official-artwork']?.front_default;
+    }
+    if (!spriteURL) {
+      spriteURL = data.sprites?.front_default;
+    }
 
-    const sprite =
-      data?.sprites?.versions?.['generation-v']?.['black-white']?.animated?.front_default
-      || data?.sprites?.other?.['official-artwork']?.front_default
-      || data?.sprites?.front_default;
-
-    if (sprite) {
-      pokemonImage.src = sprite;
+    // Só aplica a imagem se a URL for válida
+    if (spriteURL) {
+      pokemonImage.src = spriteURL;
       pokemonImage.style.display = 'block';
     } else {
       pokemonImage.style.display = 'none';
     }
 
+    // 3. Atualiza os textos (removendo o undefined)
+    pokemonName.innerHTML = data.name;
+    pokemonNumber.innerHTML = `#${data.id}`;
+
     input.value = '';
     searchPokemon = data.id;
   } else {
+    // Se não achar o pokémon ou der erro
     pokemonImage.style.display = 'none';
     pokemonName.innerHTML = 'Not found :c';
     pokemonNumber.innerHTML = '';
